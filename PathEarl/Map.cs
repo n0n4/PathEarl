@@ -377,7 +377,7 @@ namespace PathEarlCore
         }
 
         // note: the cost method params are "from id", "to id", "distance", "from info", "to info"
-        public List<int> Djikstra(int start, int end, EMapLayer layer, MapScratch<T> scratch, Func<int, int, float, T, T, float> cost = null, List<(float, float)> shape = null, float radius = 0.5f)
+        public List<int> Djikstra(int start, int end, EMapLayer layer, MapScratch<T> scratch, Func<int, int, float, T, T, float> cost = null, List<(float, float)> shape = null, float radius = 0.5f, float maxDistance = float.MaxValue)
         {
             List<int> path = scratch.Path;
             path.Clear();
@@ -434,6 +434,12 @@ namespace PathEarlCore
                     break;
                 }
 
+                if (shortest > maxDistance)
+                {
+                    // we've already found every node within the search limit
+                    break;
+                }
+
                 if (cur == end)
                 {
                     // if the shortest is the end, we have the path
@@ -471,6 +477,9 @@ namespace PathEarlCore
                         if (nextdist == -1)
                             continue; // blocked
                     }
+
+                    if (nextdist > maxDistance)
+                        continue;
 
                     if (nextdist < dists[id])
                     {
